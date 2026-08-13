@@ -1,0 +1,71 @@
+# Production stack: Caddy (HTTPS) + Next.js + Chaos API + Postgres
+# Usage on the server:
+#   1. Copy repo + create .env.production (see .env.example)
+#   2. docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: bartudonmez-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - portfolio
+      - whois-api
+
+  db:
+    image: postgres:16-alpine
+    container_name: bartudonmez-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bartu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-bartudonmez}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not exposed publicly — only internal Docker network
+    expose:
+      - "5432"
+
+  portfolio:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CHAOS_WS_URL: ${NEXT_PUBLIC_CHAOS_WS_URL:-https://bartudonmez.com}
+    container_name: bartudonmez-portfolio
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET}
+      AUTH_URL: ${AUTH_URL:-https://bartudonmez.com}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:?Set AUTH_GOOGLE_ID}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:?Set AUTH_GOOGLE_SECRET}
+    depends_on:
+      - db
+    expose:
+      - "3000"
+
+  whois-api:
+    build: ./whois-api
+    container_name: bartudonmez-chaos
+    restart: unless-stopped
+    environment:
+      PORT: "3001"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bartu}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-bartudonmez}?schema=public
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://bartudonmez.com,https://www.bartudonmez.com}
+    depends_on:
+      - db
+    expose:
+      - "3001"
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

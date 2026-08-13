@@ -1,0 +1,12 @@
+bartudonmez.com, www.bartudonmez.com {
+	encode gzip
+
+	# Chaos Room Socket.IO (same origin — no extra DNS needed)
+	handle /socket.io* {
+		reverse_proxy whois-api:3001
+	}
+
+	handle {
+		reverse_proxy portfolio:3000
+	}
+}

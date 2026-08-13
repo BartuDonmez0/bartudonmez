@@ -1,0 +1,49 @@
+# Local development — DB + API + Next (no HTTPS)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bartudonmez-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bartu
+      POSTGRES_PASSWORD: bartu
+      POSTGRES_DB: bartudonmez
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  portfolio:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CHAOS_WS_URL: http://localhost:3001
+    container_name: bartudonmez-portfolio
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_CHAOS_WS_URL: http://localhost:3001
+    depends_on:
+      - db
+
+  whois-api:
+    build: ./whois-api
+    container_name: bartudonmez-chaos
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+      DATABASE_URL: postgresql://bartu:bartu@db:5432/bartudonmez?schema=public
+      CORS_ORIGIN: http://localhost:3000,https://bartudonmez.com
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

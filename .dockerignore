@@ -1,0 +1,16 @@
+Dockerfile
+.dockerignore
+node_modules
+npm-debug.log*
+.next
+.git
+.githooks
+.env*
+README.md
+*.md
+.DS_Store
+.vscode
+.idea
+coverage
+whois-api
+agent-transcripts

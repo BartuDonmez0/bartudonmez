@@ -1,0 +1,6 @@
+#!/bin/sh
+MSG_FILE="$1"
+if [ -f "$MSG_FILE" ]; then
+  grep -viE '^Co-authored-by:.*Cursor|^Co-authored-by:.*cursoragent' "$MSG_FILE" > "$MSG_FILE.tmp" || true
+  mv "$MSG_FILE.tmp" "$MSG_FILE"
+fi

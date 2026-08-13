@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #070b10;
+  --bg-elevated: #0d141c;
+  --bg-muted: #121b26;
+  --fg: #e8eef5;
+  --fg-muted: #93a4b8;
+  --fg-dim: #6b7c90;
+  --border: #1e2a38;
+  --accent: #3db8a8;
+  --accent-soft: rgba(61, 184, 168, 0.12);
+  --accent-strong: #2a9b8d;
+  --warn: #c9a227;
+  --danger: #d16565;
+  --grid: rgba(61, 184, 168, 0.04);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-elevated: var(--bg-elevated);
+  --color-muted: var(--bg-muted);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-dim: var(--fg-dim);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.site-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61, 184, 168, 0.1), transparent 55%),
+    radial-gradient(ellipse 40% 40% at 100% 0%, rgba(45, 90, 120, 0.12), transparent 50%),
+    linear-gradient(180deg, #070b10 0%, #0a1018 40%, #070b10 100%);
+}
+
+.site-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, black 0%, transparent 85%);
+}
+
+.section-pad {
+  @apply px-4 sm:px-6 lg:px-8;
+}
+
+.section-wrap {
+  @apply mx-auto w-full max-w-6xl;
+}
+
+.fade-up {
+  animation: fade-up 0.7s ease-out both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: blink 1.1s step-end infinite;
+}
+
+.contact-panel {
+  animation: fade-up 0.6s ease-out both;
+}
+
+.contact-email-glow {
+  background: linear-gradient(90deg, var(--accent), #7edfd3, var(--accent));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: email-shimmer 3.5s ease-in-out infinite;
+}
+
+@keyframes email-shimmer {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-email-glow {
+    animation: none;
+    color: var(--accent);
+    background: none;
+  }
+
+  .fade-up,
+  .contact-panel {
+    animation: none;
+  }
 }
